@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kurt27 Uygulama</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 flex flex-col items-center font-sans">
+    <div id="app" class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-2xl"></div>
+    <div id="log" class="w-full max-w-md mt-3 bg-black/70 border border-slate-800 rounded-xl p-3 font-mono text-xs text-cyan-400 space-y-1 max-h-48 overflow-y-auto"></div>
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-cyan-500 text-slate-950 font-semibold text-xs px-4 py-2 rounded-full shadow-lg opacity-0 transition-opacity pointer-events-none"></div>
+
+    <script>
+        const appEl = document.getElementById('app');
+        const logEl = document.getElementById('log');
+        const inputs = {};
+        const k27 = {
+            yazdir: (...a) => { const d = document.createElement('div'); d.textContent = '> ' + a.join(' '); logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; },
+            bekle: (s) => new Promise(r => setTimeout(r, s * 1000)),
+            rastgele: (min, max) => Math.floor(Math.random() * (max - min + 1)) + min,
+            yuvarla: (v, d = 2) => Math.round(v * Math.pow(10, d)) / Math.pow(10, d)
+        };
+        const ses = {
+            konus: (t) => { k27.yazdir('[SES] ' + t); if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(t); u.lang = 'tr-TR'; speechSynthesis.speak(u); } },
+            bip: (f = 800, d = 0.2) => { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); o.frequency.value = f; o.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + d); } catch(e){} }
+        };
+        const hafiza = {
+            kaydet: (k, v) => localStorage.setItem('k27_' + k, JSON.stringify(v)),
+            oku: (k) => { const r = localStorage.getItem('k27_' + k); return r ? JSON.parse(r) : null; },
+            sil: (k) => localStorage.removeItem('k27_' + k)
+        };
+        const ag = {
+            getir: async (u) => { const r = await fetch(u); const t = await r.text(); try { return JSON.parse(t); } catch(_) { return t; } }
+        };
+        const pin = (p) => ({
+            yak: () => k27.yazdir('[GPIO D' + p + '] HIGH'),
+            sondur: () => k27.yazdir('[GPIO D' + p + '] LOW'),
+            pwm: (v) => k27.yazdir('[GPIO D' + p + '] PWM=' + v),
+            oku: () => false
+        });
+        const ekran = {
+            temizle: () => { appEl.innerHTML = ''; },
+            baslik: (t) => { const h = document.createElement('h1'); h.className = 'text-lg font-bold text-cyan-400 border-b border-slate-800 pb-2'; h.textContent = t; appEl.appendChild(h); },
+            metin: (t) => { const p = document.createElement('p'); p.className = 'text-xs text-slate-300'; p.textContent = t; appEl.appendChild(p); },
+            kart: (b, i) => { const c = document.createElement('div'); c.className = 'bg-slate-950 border border-slate-800 rounded-xl p-3'; c.innerHTML = '<div class="text-xs font-semibold text-amber-400">' + b + '</div><div class="text-xs text-slate-200 mt-1">' + i + '</div>'; appEl.appendChild(c); },
+            bildirim: (m) => { const t = document.getElementById('toast'); t.textContent = m; t.style.opacity = 1; setTimeout(() => t.style.opacity = 0, 2500); },
+            giris: (id, ph) => { const i = document.createElement('input'); i.placeholder = ph || id; i.className = 'w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none'; inputs[id] = ''; i.oninput = () => inputs[id] = i.value; appEl.appendChild(i); },
+            oku: (id) => inputs[id] || '',
+            buton: (lbl, fn) => { const b = document.createElement('button'); b.className = 'w-full py-2.5 rounded-xl bg-cyan-500 active:scale-95 text-slate-950 font-semibold text-xs transition'; b.textContent = lbl; b.onclick = fn; appEl.appendChild(b); }
+        };
+
+        window.onload = async () => {
+            ekran.baslik("Kurt27 Kalıcı Hafıza");
+            var kayitli = hafiza.oku("kurt27_not");
+            if (((kayitli != null) && (kayitli != ""))) {
+                ekran.kart("Cihaz Hafızasındaki Son Not", kayitli);
+            } else {
+                ekran.metin("Henüz kayıtlı bir not bulunmuyor.");
+            }
+            ekran.giris("yeni_not", "Kaydedilecek metni yazın...");
+            async function kaydet() {
+                var deger = ekran.oku("yeni_not");
+                hafiza.kaydet("kurt27_not", deger);
+                ekran.bildirim("Kalıcı hafızaya kaydedildi!");
+                k27.yazdir(("Hafızaya yazıldı: " + String(deger).toLocaleUpperCase('tr-TR')));
+                ses.konus("Notunuz kaydedildi.");
+            }
+            async function sil_not() {
+                hafıza.splice("kurt27_not", 1);
+                ekran.bildirim("Kayıtlı not silindi!");
+                k27.yazdir("Hafıza temizlendi.");
+            }
+            ekran.buton("Hafızaya Kaydet", kaydet);
+            ekran.buton("Kaydı Sil", sil_not);
+        };
+    </script>
+</body>
+</html>
