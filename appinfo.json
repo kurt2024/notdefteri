@@ -1,0 +1,10 @@
+{
+  "id": "com.kurt27.uygulama",
+  "version": "1.0.0",
+  "vendor": "Kurt27 Studio",
+  "type": "web",
+  "main": "index.html",
+  "title": "Kurt27 Uygulama",
+  "icon": "icon.png",
+  "resolution": "1920x1080"
+}

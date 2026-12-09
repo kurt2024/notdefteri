@@ -1,0 +1,24 @@
+# Kurt27 v0.5 — Kalıcı Hafıza & Not Defteri
+ekran.baslik("Kurt27 Kalıcı Hafıza")
+kayitli = hafıza.oku("kurt27_not")
+eğer kayitli != boş ve kayitli != "":
+    ekran.kart("Cihaz Hafızasındaki Son Not", kayitli)
+değilse:
+    ekran.metin("Henüz kayıtlı bir not bulunmuyor.")
+
+ekran.giris("yeni_not", "Kaydedilecek metni yazın...")
+
+görev kaydet():
+    deger = ekran.oku("yeni_not")
+    hafıza.kaydet("kurt27_not", deger)
+    ekran.bildirim("Kalıcı hafızaya kaydedildi!")
+    yazdır("Hafızaya yazıldı: " + büyük_harf(deger))
+    ses.konus("Notunuz kaydedildi.")
+
+görev sil_not():
+    hafıza.sil("kurt27_not")
+    ekran.bildirim("Kayıtlı not silindi!")
+    yazdır("Hafıza temizlendi.")
+
+ekran.buton("Hafızaya Kaydet", kaydet)
+ekran.buton("Kaydı Sil", sil_not)
